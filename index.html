@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MaeNutrida — Go-to-Market Completo</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&amp;family=DM+Sans:wght@300;400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+:root {
+  --cream: #FAF7F2;
+  --off-white: #F5F1EB;
+  --white: #FFFFFF;
+  --sage: #7A9E78;
+  --sage-light: #B8CEB6;
+  --sage-dark: #4D7A4A;
+  --sage-bg: #EAF0E9;
+  --terra: #C17B5C;
+  --terra-light: #E8C4B0;
+  --terra-bg: #F5EAE4;
+  --gold: #C9A96E;
+  --gold-bg: #F5EDD8;
+  --charcoal: #252525;
+  --dark: #1A1A1A;
+  --gray: #5A5A5A;
+  --gray-light: #8A8A8A;
+  --border: #E0DAD2;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: #111;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px 12px 60px;
+  gap: 0;
+}
+
+/* TOOLBAR */
+.toolbar {
+  width: 100%;
+  max-width: 980px;
+  background: #1e1e1e;
+  border-radius: 10px 10px 0 0;
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid #2e2e2e;
+  position: sticky;
+  top: 12px;
+  z-index: 100;
+}
+.tb-sep { width: 1px; height: 20px; background: #333; }
+.tb-label { font-size: 10px; color: #555; letter-spacing: .08em; text-transform: uppercase; }
+.tb-btn {
+  background: #272727;
+  border: 1px solid #3a3a3a;
+  color: #bbb;
+  border-radius: 5px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-family: 'DM Sans', sans-serif;
+  cursor: pointer;
+  transition: all .15s;
+  display: flex; align-items: center; gap: 4px;
+  white-space: nowrap;
+}
+.tb-btn:hover { background: #333; color: #fff; border-color: #555; }
+.tb-btn.danger:hover { background: #4a1a1a; border-color: #7a2a2a; color: #ff9999; }
+.tb-btn svg { width: 12px; height: 12px; }
+.slide-counter { margin-left: auto; font-size: 11px; color: #555; }
+
+/* WRAPPER */
+.slides-wrapper {
+  width: 100%;
+  max-width: 980px;
+  background: #0e0e0e;
+  border-radius: 0 0 10px 10px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+/* SLIDE BASE */
+.slide {
+  width: 100%;
+  aspect-ratio: 16/9;
+  position: relative;
+  overflow: hidden;
+  border-radius: 5px;
+  cursor: default;
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  transition: outline-color .2s;
+  display: flex;
+  flex-direction: column;
+}
+.slide.selected { outline-color: var(--terra); }
+.slide:hover { outline-color: rgba(255,255,255,.15); }
+
+/* SLIDE CONTROLS */
+.slide-controls {
+  position: absolute; top: 7px; right: 7px;
+  display: none; gap: 3px; z-index: 50;
+}
+.slide:hover .slide-controls { display: flex; }
+.sc-btn {
+  background: rgba(0,0,0,.65);
+  border: none; border-radius: 4px;
+  color: #ddd; width: 24px; height: 24px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 12px; line-height: 1;
+  transition: background .15s;
+}
+.sc-btn:hover { background: rgba(0,0,0,.9); }
+.sc-btn.del:hover { background: rgba(140,30,30,.9); color: #fcc; }
+.slide-num-badge {
+  position: absolute; bottom: 7px; right: 10px;
+  font-size: 9px; color: rgba(0,0,0,.18);
+  font-family: 'DM Sans', sans-serif; letter-spacing: .05em;
+  z-index: 5; pointer-events: none;
+}
+
+/* EDITABLE */
+[contenteditable] { outline: none; border-radius: 2px; cursor: text; }
+[contenteditable]:hover { background: rgba(255,255,255,.22); }
+[contenteditable]:focus { background: rgba(255,255,255,.4); box-shadow: 0 0 0 1.5px var(--gold); }
+
+/* =========================================================
+   SLIDE TYPE: COVER
+   ========================================================= */
+.s-cover {
+  background: var(--cream);
+}
+.s-cover .cover-left {
+  position: absolute; left: 0; top: 0; bottom: 0; width: 58%;
+  padding: 7% 8%;
+  display: flex; flex-direction: column; justify-content: center;
+  z-index: 2;
+}
+.s-cover .cover-right {
+  position: absolute; right: 0; top: 0; bottom: 0; width: 45%;
+  background: var(--sage);
+  clip-path: polygon(20% 0, 100% 0, 100% 100%, 0% 100%);
+  display: flex; align-items: center; justify-content: center;
+}
+.s-cover .cover-right-inner {
+  margin-left: 18%; padding: 8%;
+  display: flex; flex-direction: column; gap: 5%;
+}
+.cover-eyebrow {
+  font-size: clamp(6px,1vw,10px); letter-spacing: .18em; text-transform: uppercase;
+  color: var(--sage-dark); font-weight: 500; margin-bottom: 2%;
+}
+.cover-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(22px,4.2vw,44px); line-height: 1.1;
+  color: var(--charcoal); font-weight: 700; margin-bottom: 3%;
+}
+.cover-rule { width: 36px; height: 2px; background: var(--terra); margin-bottom: 3%; }
+.cover-desc {
+  font-size: clamp(7px,1.1vw,11px); color: var(--gray); line-height: 1.65; max-width: 90%;
+}
+.cover-meta {
+  margin-top: 5%; font-size: clamp(6px,.9vw,9px); color: var(--gray-light);
+  border-top: 1px solid var(--border); padding-top: 3%;
+  display: flex; gap: 5%;
+}
+.cover-meta span { display: flex; flex-direction: column; gap: 1px; }
+.cover-meta strong { color: var(--charcoal); font-size: clamp(7px,1vw,10px); }
+.cover-stat {
+  background: rgba(255,255,255,.18); border-radius: 6px; padding: 8% 10%;
+  text-align: center;
+}
+.cover-stat-num {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(18px,3vw,30px); color: #fff; font-weight: 700; line-height: 1;
+}
+.cover-stat-lbl {
+  font-size: clamp(5.5px,.8vw,8px); color: rgba(255,255,255,.75); margin-top: 4%; line-height: 1.4;
+}
+
+/* =========================================================
+   SLIDE TYPE: SECTION DIVIDER
+   ========================================================= */
+.s-section {
+  background: var(--charcoal);
+  display: flex; align-items: center; padding: 8% 9% 6%;
+}
+.s-section .sec-bg-num {
+  position: absolute; right: 5%; bottom: -5%;
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(80px,14vw,150px); font-weight: 700;
+  color: rgba(255,255,255,.04); line-height: 1; pointer-events: none;
+}
+.s-section .sec-bar {
+  position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
+  background: var(--sage);
+}
+.s-section .sec-tag {
+  font-size: clamp(6px,.9vw,9px); letter-spacing: .2em; text-transform: uppercase;
+  color: var(--sage-light); margin-bottom: 2%;
+}
+.s-section .sec-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(18px,3.2vw,34px); color: #fff; font-weight: 700;
+  line-height: 1.18; margin-bottom: 3%;
+}
+.s-section .sec-rule { width: 28px; height: 2px; background: var(--terra); margin-bottom: 3%; }
+.s-section .sec-desc {
+  font-size: clamp(7px,1.05vw,10.5px); color: rgba(255,255,255,.45); max-width: 52%; line-height: 1.65;
+}
+.s-section .sec-topics {
+  margin-top: 4%; display: flex; flex-wrap: wrap; gap: 2%;
+}
+.s-section .sec-topic {
+  background: rgba(255,255,255,.07); border-radius: 20px;
+  padding: 1.5% 3%; font-size: clamp(5.5px,.85vw,8.5px); color: rgba(255,255,255,.5);
+}
+
+/* =========================================================
+   SLIDE TYPE: FULL TEXT (two-column dense)
+   ========================================================= */
+.s-dense {
+  background: var(--white);
+  padding: 5% 7%;
+  display: flex; flex-direction: column; gap: 3%;
+}
+.s-dense .d-header {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 4%;
+}
+.s-dense .d-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(12px,1.9vw,19px); color: var(--charcoal); font-weight: 700;
+  line-height: 1.2; max-width: 55%;
+}
+.s-dense .d-badge {
+  background: var(--sage-bg); border-radius: 20px;
+  padding: 1.5% 3%; font-size: clamp(5.5px,.8vw,8px); color: var(--sage-dark);
+  letter-spacing: .08em; text-transform: uppercase; font-weight: 500;
+  white-space: nowrap; align-self: flex-start;
+}
+.s-dense .d-rule { width: 28px; height: 2px; background: var(--terra); }
+.s-dense .d-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 5%; flex: 1; }
+.s-dense .d-col p {
+  font-size: clamp(6px,1vw,9.5px); color: var(--gray); line-height: 1.75; margin-bottom: 3%;
+}
+.s-dense .d-col strong { color: var(--charcoal); }
+
+/* =========================================================
+   SLIDE TYPE: STATS / DATA
+   ========================================================= */
+.s-stats {
+  background: var(--cream);
+  padding: 5% 6%;
+  display: flex; flex-direction: column;
+}
+.s-stats .st-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(12px,1.9vw,19px); color: var(--charcoal); font-weight: 700; margin-bottom: 1.5%;
+}
+.s-stats .st-rule { width: 28px; height: 2px; background: var(--terra); margin-bottom: 3.5%; }
+.stat-row {
+  display: grid; grid-template-columns: repeat(4,1fr); gap: 2.5%; margin-bottom: 3%;
+}
+.stat-row.three { grid-template-columns: repeat(3,1fr); }
+.stat-card {
+  background: var(--white); border-radius: 5px; padding: 5%;
+  border-left: 3px solid var(--sage);
+  display: flex; flex-direction: column; gap: 4%;
+}
+.stat-card.terra { border-left-color: var(--terra); }
+.stat-card.gold { border-left-color: var(--gold); }
+.stat-n {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(14px,2.4vw,26px); font-weight: 700;
+  color: var(--sage-dark); line-height: 1;
+}
+.stat-card.terra .stat-n { color: var(--terra); }
+.stat-card.gold .stat-n { color: var(--gold); }
+.stat-lbl {
+  font-size: clamp(5.5px,.85vw,8.5px); color: var(--gray); line-height: 1.45;
+}
+.stat-sub {
+  font-size: clamp(5px,.75vw,7.5px); color: var(--gray-light); line-height: 1.5;
+  border-top: 1px solid var(--border); padding-top: 2%;
+}
+.st-note {
+  font-size: clamp(6px,.9vw,9px); color: var(--gray); line-height: 1.7;
+  border-top: 1px solid var(--border); padding-top: 2.5%; flex: 1;
+}
+
+/* =========================================================
+   SLIDE TYPE: TWO COLUMN
+   ========================================================= */
+.s-twocol {
+  background: var(--white);
+  display: flex; flex-direction: row;
+}
+.s-twocol .tc-left {
+  width: 40%; background: var(--sage); padding: 7% 6%;
+  display: flex; flex-direction: column; justify-content: center;
+}
+.s-twocol .tc-left.dark { background: var(--charcoal); }
+.s-twocol .tc-left.terra { background: var(--terra); }
+.tc-left-tag {
+  font-size: clamp(5.5px,.8vw,8px); letter-spacing: .15em; text-transform: uppercase;
+  color: rgba(255,255,255,.6); margin-bottom: 2%;
+}
+.tc-left-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(12px,2vw,20px); color: #fff; font-weight: 700; line-height: 1.2; margin-bottom: 3%;
+}
+.tc-left-rule { width: 24px; height: 2px; background: rgba(255,255,255,.4); margin-bottom: 3%; }
+.tc-left-body {
+  font-size: clamp(6px,.95vw,9.5px); color: rgba(255,255,255,.8); line-height: 1.7;
+}
+.s-twocol .tc-right {
+  flex: 1; padding: 6% 6%;
+  display: flex; flex-direction: column; justify-content: center;
+  background: var(--white);
+}
+.s-twocol .tc-right.cream { background: var(--cream); }
+.tc-right-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(10px,1.5vw,15px); color: var(--charcoal); font-weight: 700; margin-bottom: 4%;
+}
+.blist { list-style: none; display: flex; flex-direction: column; gap: 2.5%; }
+.blist li {
+  display: flex; align-items: flex-start; gap: 5px;
+  font-size: clamp(6px,.95vw,9.5px); color: var(--gray); line-height: 1.55;
+}
+.blist li::before {
+  content: ''; width: 5px; height: 5px; border-radius: 50%;
+  background: var(--terra); flex-shrink: 0; margin-top: 3px;
+}
+.blist li.sage::before { background: var(--sage); }
+.blist li strong { color: var(--charcoal); }
+
+/* =========================================================
+   SLIDE TYPE: STRATEGY (full slide)
+   ========================================================= */
+.s-strat {
+  background: var(--white);
+  padding: 5% 6%;
+  display: flex; flex-direction: column;
+}
+.strat-badge {
+  display: inline-flex; align-items: center;
+  background: var(--sage-bg); color: var(--sage-dark);
+  font-size: clamp(5.5px,.8vw,8px); letter-spacing: .1em; text-transform: uppercase;
+  padding: 1.5% 3%; border-radius: 20px; font-weight: 600;
+  margin-bottom: 2%; align-self: flex-start;
+}
+.strat-badge.terra { background: var(--terra-bg); color: var(--terra); }
+.strat-badge.gold { background: var(--gold-bg); color: #8a6a2e; }
+.strat-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(13px,2.1vw,21px); color: var(--charcoal); font-weight: 700;
+  line-height: 1.18; margin-bottom: 1.5%;
+}
+.strat-rule { width: 24px; height: 2px; background: var(--terra); margin-bottom: 2.5%; }
+.strat-cols { display: grid; grid-template-columns: 1.7fr 1fr; gap: 5%; flex: 1; }
+.strat-body {
+  font-size: clamp(6px,1vw,9.5px); color: var(--gray); line-height: 1.78;
+}
+.strat-body p { margin-bottom: 2%; }
+.strat-body strong { color: var(--charcoal); }
+.strat-sidebar { display: flex; flex-direction: column; gap: 3%; }
+.metric-box {
+  background: var(--cream); border-radius: 5px; padding: 5% 6%;
+  border-left: 3px solid var(--sage);
+}
+.metric-box.terra { border-left-color: var(--terra); }
+.metric-box.gold { border-left-color: var(--gold); }
+.mb-label {
+  font-size: clamp(5px,.75vw,7.5px); text-transform: uppercase; letter-spacing: .1em;
+  color: var(--gray-light); margin-bottom: 1.5%;
+}
+.mb-value {
+  font-size: clamp(7px,1.05vw,10.5px); font-weight: 600; color: var(--charcoal); line-height: 1.3;
+}
+.mb-value.green { color: var(--sage-dark); }
+.mb-value.orange { color: var(--terra); }
+.mb-value.gold { color: var(--gold); }
+
+/* =========================================================
+   SLIDE TYPE: GRID 3
+   ========================================================= */
+.s-grid3 {
+  background: var(--cream);
+  padding: 4.5% 5%;
+  display: flex; flex-direction: column;
+}
+.g3-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(12px,1.8vw,18px); color: var(--charcoal); font-weight: 700;
+  margin-bottom: 3%;
+}
+.g3-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 2.5%; flex: 1; }
+.g3-card {
+  background: var(--white); border-radius: 5px; padding: 5%;
+  display: flex; flex-direction: column; gap: 2%;
+  border-top: 3px solid var(--sage);
+}
+.g3-card.terra { border-top-color: var(--terra); }
+.g3-card.gold { border-top-color: var(--gold); }
+.g3-card.dark { border-top-color: var(--charcoal); }
+.g3-num {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(16px,2.5vw,26px); color: var(--sage-light); font-weight: 700; line-height: 1;
+}
+.g3-card.terra .g3-num { color: var(--terra-light); }
+.g3-card.gold .g3-num { color: #e8d5a0; }
+.g3-card-title {
+  font-size: clamp(7px,1.05vw,10.5px); font-weight: 600; color: var(--charcoal); line-height: 1.3;
+}
+.g3-card-body {
+  font-size: clamp(5.5px,.88vw,8.5px); color: var(--gray); line-height: 1.65; flex: 1;
+}
+.g3-footer {
+  border-top: 1px solid var(--border); padding-top: 2.5%; margin-top: 2%;
+  font-size: clamp(5px,.78vw,7.5px); color: var(--gray-light); line-height: 1.5;
+}
+
+/* =========================================================
+   SLIDE TYPE: QUOTE / HIGHLIGHT
+   ========================================================= */
+.s-quote {
+  background: var(--sage);
+  display: flex; align-items: center; justify-content: center;
+  padding: 10% 8% 8%;
+  flex-direction: column;
+  text-align: center;
+}
+.quote-mark {
+  font-family: 'Playfair Display', serif; font-size: clamp(40px,7vw,80px);
+  color: rgba(255,255,255,.2); line-height: .8; margin-bottom: 2%;
+}
+.quote-text {
+  font-family: 'Playfair Display', serif; font-style: italic;
+  font-size: clamp(13px,2.2vw,22px); color: #fff; line-height: 1.45;
+  max-width: 75%; margin-bottom: 3%;
+}
+.quote-source {
+  font-size: clamp(6px,.95vw,9.5px); color: rgba(255,255,255,.55); letter-spacing: .05em;
+}
+
+/* =========================================================
+   SLIDE TYPE: COMPETITOR TABLE
+   ========================================================= */
+.s-table {
+  background: var(--white);
+  padding: 4.5% 6%;
+  display: flex; flex-direction: column;
+}
+.t-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(12px,1.8vw,18px); color: var(--charcoal); font-weight: 700; margin-bottom: 2.5%;
+}
+.comp-table { width: 100%; border-collapse: collapse; flex: 1; }
+.comp-table th {
+  font-size: clamp(5.5px,.85vw,8.5px); text-transform: uppercase; letter-spacing: .1em;
+  color: var(--gray-light); font-weight: 600;
+  border-bottom: 2px solid var(--border); padding: 2% 2% 1.5%;
+  text-align: left;
+}
+.comp-table td {
+  font-size: clamp(6px,.9vw,9px); color: var(--gray);
+  padding: 2%; border-bottom: 1px solid var(--border); vertical-align: top; line-height: 1.5;
+}
+.comp-table tr.highlight td { background: var(--sage-bg); color: var(--charcoal); font-weight: 500; }
+.comp-table td strong { color: var(--charcoal); }
+.pill {
+  display: inline-block; padding: 1px 6px; border-radius: 20px;
+  font-size: clamp(5px,.75vw,7.5px); font-weight: 600; letter-spacing: .05em;
+}
+.pill.green { background: var(--sage-bg); color: var(--sage-dark); }
+.pill.orange { background: var(--terra-bg); color: var(--terra); }
+.pill.gray { background: #f0f0f0; color: #777; }
+.pill.gold { background: var(--gold-bg); color: #8a6a2e; }
+
+/* =========================================================
+   SLIDE TYPE: CLOSING
+   ========================================================= */
+.s-closing {
+  background: var(--charcoal);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  text-align: center; padding: 10% 8% 8%;
+}
+.closing-eyebrow {
+  font-size: clamp(6px,.9vw,9px); letter-spacing: .2em; text-transform: uppercase;
+  color: var(--sage-light); margin-bottom: 3%;
+}
+.closing-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(16px,3vw,32px); color: #fff; font-weight: 700;
+  line-height: 1.2; max-width: 72%; margin-bottom: 3%;
+}
+.closing-rule { width: 36px; height: 2px; background: var(--terra); margin: 0 auto 3%; }
+.closing-body {
+  font-size: clamp(7px,1.05vw,10.5px); color: rgba(255,255,255,.45); max-width: 58%; line-height: 1.7;
+  margin-bottom: 4%;
+}
+.closing-chips { display: flex; gap: 2%; justify-content: center; margin-bottom: 3%; }
+.closing-chip {
+  background: rgba(255,255,255,.07); border-radius: 5px;
+  padding: 2% 3%; display: flex; flex-direction: column; gap: 1.5%; min-width: 12%;
+}
+.cc-lbl { font-size: clamp(5px,.75vw,7px); color: rgba(255,255,255,.35); text-transform: uppercase; letter-spacing: .1em; }
+.cc-val { font-size: clamp(7px,1vw,10px); font-weight: 600; color: rgba(255,255,255,.8); }
+.closing-tag {
+  position: absolute; bottom: 5%;
+  font-size: clamp(5.5px,.8vw,8px); letter-spacing: .12em; text-transform: uppercase;
+  color: rgba(255,255,255,.15);
+}
+
+/* ADD SLIDE */
+.add-area {
+  border-top: 1px solid #1e1e1e; padding: 12px 4px 0; margin-top: 10px;
+  display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+}
+.add-lbl { font-size: 10px; color: #444; text-transform: uppercase; letter-spacing: .06em; }
+.add-btn {
+  background: #181818; border: 1px dashed #333; border-radius: 5px;
+  color: #666; font-size: 10px; font-family: 'DM Sans', sans-serif;
+  padding: 5px 10px; cursor: pointer; transition: all .15s;
+  display: flex; align-items: center; gap: 4px;
+}
+.add-btn:hover { border-color: var(--sage); color: var(--sage-light); background: #141e14; }
+
+@media print {
+  body { background: white; padding: 0; }
+  .toolbar, .slide-controls, .add-area, .slide-num-badge { display: none !important; }
+  .slides-wrapper { gap: 0; padding: 0; background: transparent; }
+  .slide { page-break-after: always; border-radius: 0; aspect-ratio: 16/9; outline: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- TOOLBAR -->
+
+
+<div class="slides-wrapper" id="slidesWrapper">
+
+<!-- ══════════════════════════════════════════════════════
+     SLIDE 1 · CAPA
+════════════════════════════════════════════════════════ -->
+<div class="slide s-cover" style="outline: none; cursor: default;">
+  <div class="cover-left">
+    <div class="cover-eyebrow">Estudo estratégico — 2024 / 2026</div>
+    <h1 class="cover-title">MaeNutrida<br>Go-to-Market</h1>
+    <div class="cover-rule"></div>
+    <p class="cover-desc">Um estudo completo com análise de mercado, perfil de público e plano estratégico para o lançamento do primeiro software de nutrição materno-infantil construído sobre uma metodologia específica no Brasil.</p>
+    <div class="cover-meta">
+      <span><span style="font-size:clamp(5.5px,.78vw,7.5px);color:var(--gray-light)">Segmento</span><strong>Nutrição Materno-Infantil</strong></span>
+      <span><span style="font-size:clamp(5.5px,.78vw,7.5px);color:var(--gray-light)">Tipo de produto</span><strong>SaaS Clínico Especializado</strong></span>
+      <span><span style="font-size:clamp(5.5px,.78vw,7.5px);color:var(--gray-light)">Estratégias mapeadas</span><strong>11 estratégias GTM</strong></span>
+    </div>
+  </div>
+  <div class="cover-right">
+    <div class="cover-right-inner">
+      <div class="cover-stat"><div class="cover-stat-num">202.903</div><div class="cover-stat-lbl">nutricionistas registrados no CFN (2º tri 2024)</div></div>
+      <div class="cover-stat"><div class="cover-stat-num">94%</div><div class="cover-stat-lbl">são mulheres — público jovem e digital</div></div>
+      <div class="cover-stat"><div class="cover-stat-num">US$ 288 bi</div><div class="cover-stat-lbl">mercado global de saúde digital em 2024</div></div>
+    </div>
+  </div>
+  
+  
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     SLIDE 2 · SEÇÃO 1
+════════════════════════════════════════════════════════ -->
+<div class="slide s-section" style="outline: none; cursor: default;">
+  <div class="sec-bar"></div>
+  <div class="sec-bg-num">01</div>
+  <div>
+    <div class="sec-tag">Parte 1 — Análise de Mercado e Pesquisa de Público</div>
+    <h2 class="sec-title">O Ecossistema de Nutricionistas<br>no Brasil</h2>
+    <div class="sec-rule"></div>
+    <p class="sec-desc">Mapeamento do tamanho de mercado, comportamento digital da profissional e análise das lacunas que criam oportunidade de entrada para a MaeNutrida</p>
+    <div class="sec-topics">
+      <span class="sec-topic">Tamanho do mercado</span>
+      <span class="sec-topic">Perfil da nutricionista brasileira</span>
+      <span class="sec-topic">Comportamento digital</span>
+      <span class="sec-topic">Crescimento do nicho materno-infantil</span>
+      <span class="sec-topic">Dados de healthtech no Brasil</span>
+    </div>
+  </div>
+  
+  
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     SLIDE 3 · MERCADO: DADOS PRINCIPAIS
+════════════════════════════════════════════════════════ -->
+<div class="slide s-stats" style="outline: none; cursor: default;">
+  <div class="st-title">O Mercado de Nutricionistas no Brasil — Dados Principais</div>
+  <div class="st-rule"></div>
+  <div class="stat-row">
+    <div class="stat-card">
+      <div class="stat-n">202.903</div>
+      <div class="stat-lbl">Nutricionistas registrados no CFN — 2º trimestre de 2024</div>
+      <div class="stat-sub">O Brasil está entre os países com maior concentração absoluta de profissionais de nutrição no mundo</div>
+    </div>
+    <div class="stat-card terra">
+      <div class="stat-n">21.269</div>
+      <div class="stat-lbl">Técnicos em nutrição e dietética cadastrados no CFN</div>
+      <div class="stat-sub">Complementam o ecossistema profissional da área</div>
+    </div>
+    <div class="stat-card gold">
+      <div class="stat-n">43.433</div>
+      <div class="stat-lbl">Pessoas jurídicas cadastradas no sistema CFN</div>
+      <div class="stat-sub">Clínicas, empresas e consultórios formalizados</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-n">+100%</div>
+      <div class="stat-lbl">Crescimento no número de profissionais nos últimos 10 anos</div>
+      <div class="stat-sub">Impulsionado pela expansão de cursos de graduação e valorização da alimentação como saúde preventiva</div>
+    </div>
+  </div>
+  <p class="st-note">Do total de nutricionistas, aproximadamente <strong>94% são mulheres</strong> — dado confirmado pelo próprio WebDiet em publicação recente. Esse público é marcadamente jovem, digital, presente no Instagram, e extremamente influenciado por referências dentro da própria comunidade profissional. Essa concentração de gênero é fundamental para definir linguagem, canais e abordagens de marketing.</p>
+  
+  
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     SLIDE 4 · NICHO MATERNO-INFANTIL
+════════════════════════════════════════════════════════ -->
+<div class="slide s-twocol" style="outline: none; cursor: default;">
+  <div class="tc-left">
+    <div class="tc-left-tag">Especialidade em crescimento</div>
+    <h2 class="tc-left-title">O Nicho Materno-Infantil: Alta Identidade e Alto Potencial</h2>
+    <div class="tc-left-rule"></div>
+    <p class="tc-left-body">A especialidade materno-infantil é uma das áreas de maior crescimento dentro da nutrição clínica brasileira. Abrange nutrição na gestação, lactação, introdução alimentar, primeira infância e pediatria. O aumento das pesquisas sobre microbiota infantil, nutrição na gestação de alto risco, amamentação e diversificação alimentar — aliado ao crescimento de cursos de especialização — criou uma base ampla de profissionais com alto nível técnico, forte identidade de nicho e disposição para investir em ferramentas especializadas que reflitam sua abordagem diferenciada.</p>
+  </div>
+  <div class="tc-right cream">
+    <div class="tc-right-title">O que caracteriza esse nicho</div>
+    <ul class="blist">
+      <li class="sage"><strong>Nutrição na gestação</strong> — suporte nutricional em todas as fases da gravidez, incluindo alto risco</li>
+      <li class="sage"><strong>Lactação</strong> — conduta nutricional para amamentação e desmame</li>
+      <li class="sage"><strong>Introdução alimentar</strong> — diversificação alimentar responsiva, BLW, papinhas</li>
+      <li class="sage"><strong>Primeira infância e pediatria</strong> — nutrição 0–10 anos com foco em desenvolvimento</li>
+      <li class="sage"><strong>Microbiota</strong> — área emergente com alta produção científica e interesse crescente</li>
+      <li class="sage"><strong>Cursos de especialização</strong> em expansão — profissionais com alto nível técnico e identidade forte</li>
+    </ul>
+  </div>
+  
+  
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     SLIDE 5 · COMPORTAMENTO DIGITAL
+════════════════════════════════════════════════════════ -->
+<div class="slide s-dense" style="outline: none; cursor: default;">
+  <div class="d-header">
+    <div class="d-title">Comportamento Digital da Nutricionista Brasileira</div>
+    <div class="d-badge">Pesquisas 2024 — Sophia / UFLA</div>
+  </div>
+  <div class="d-rule"></div>
+  <div class="d-cols">
+    <div class="d-col">
+      <p><strong>Presença no Instagram como canal principal:</strong> Estudo publicado na Revista Científica Sophia (Avantis, 2024) analisando 85 nutricionistas com presença ativa no Instagram revelou que essa profissional constrói sua autoridade e capta pacientes majoritariamente via redes sociais. Outro estudo da UFLA (2024) mostrou que as informações sobre nutrição materno-infantil de maior alcance no Brasil circulam justamente no Instagram — o ecossistema digital dessas profissionais é Instagram-centrado.</p>
+      <p><strong>Adoção tecnológica — receptividade:</strong> Receptiva a ferramentas digitais quando percebe ganho clínico e de produtividade. Sensível a recomendações de pares e influência de referências dentro da comunidade. Alta aderência a plataformas integradas à rotina de atendimento.</p>
+    </div>
+    <div class="d-col">
+      <p><strong>Resistência à troca:</strong> Demonstra resistência inicial à troca de ferramentas já conhecidas, especialmente se houver curva de aprendizado percebida como custosa. Esse é o principal obstáculo a ser endereçado pelo go-to-market.</p>
+      <p><strong>Mercado de healthtechs no Brasil:</strong> Liga Ventures (2024) — 40 transações que movimentaram R$ 799 milhões, crescimento de 38% no número de startups. Medicina S/A (2025) — startups de saúde na AL cresceram 37,6% em investimentos, atingindo US$ 253,7 milhões. Mais de 90% dos hospitais brasileiros já usam prontuários eletrônicos; digitalização do consultório individual avança rapidamente.</p>
+      <p><strong>Lacuna identificada:</strong> "A maioria dos softwares de nutrição desenvolvidos no Brasil é voltada para o público em geral, sem foco em nichos específicos" — RevistaFT, 2024. Oportunidade direta para a MaeNutrida.</p>
+    </div>
+  </div>
+  
+  
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     SLIDE 6 · QUOTE DESTAQUE
+════════════════════════════════════════════════════════ -->
+<div class="slide s-quote" style="outline: none; cursor: default;">
+  <div class="quote-mark">"</div>
+  <p class="quote-text">A maioria dos softwares de nutrição desenvolvidos no Brasil é voltada para o público em geral e para nutricionistas não especializados, sem foco em nichos específicos.</p>
+  <p class="quote-source">RevistaFT, 2024 — Lacuna de mercado identificada que representa a vantagem competitiva direta da MaeNutrida</p>
+  
+  
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     SLIDE 7 · CONCORRENTES — TABELA
+════════════════════════════════════════════════════════ -->
+<div class="slide s-table" style="outline: none; cursor: default;">
+  <div class="t-title">Panorama Competitivo — Softwares de Nutrição no Brasil</div>
+  <table class="comp-table">
+    <thead>
+      <tr>
+        <th>Software</th>
+        <th>Posicionamento</th>
+        <th>Preço base</th>
+        <th>Reputação</th>
+        <th>Foco no nicho materno-infantil</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>WebDiet</strong></td>
+        <td>Generalista — maior share de mercado no Brasil. Prescrições, anamnese, agenda, app para pacientes, cursos</td>
+        <td>R$ 66/mês (mensal); 17% desconto no anual</td>
+        <td>9,3/10 Reclame Aqui (54 avaliações, 6 meses)</td>
+        <td><span class="pill gray">Nenhum</span></td>
+        <td><span class="pill orange">Concorrente principal</span></td>
+      </tr>
+      <tr>
+        <td><strong>Dietbox</strong></td>
+        <td>Generalista — apontado por profissionais como um dos mais utilizados na clínica</td>
+        <td>Variável</td>
+        <td>Sólida no mercado</td>
+        <td><span class="pill gray">Nenhum</span></td>
+        <td><span class="pill orange">Concorrente secundário</span></td>
+      </tr>
+      <tr>
+        <td><strong>Nutrium</strong></td>
+        <td>Generalista com interface moderna</td>
+        <td>A partir de R$ 52/mês</td>
+        <td>Crescendo no mercado</td>
+        <td><span class="pill gray">Nenhum</span></td>
+        <td><span class="pill gray">Concorrente</span></td>
+      </tr>
+      <tr>
+        <td><strong>Evodict</strong></td>
+        <td>Generalista</td>
+        <td>Variável</td>
+        <td>Menor presença</td>
+        <td><span class="pill gray">Nenhum</span></td>
+        <td><span class="pill gray">Concorrente</span></td>
+      </tr>
+      <tr class="highlight">
+        <td><strong>MaeNutrida</strong></td>
+        <td>Especialista — primeiro software construído sobre metodologia específica materno-infantil</td>
+        <td>A definir</td>
+        <td>Base de alunas pré-existente com alto nível de confiança</td>
+        <td><span class="pill green">Total — é o core</span></td>
+        <td><span class="pill gold">Nova categoria</span></td>
+      </tr>
+    </tbody>
+  </table>
+  
+  
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     SLIDE 8 · SEÇÃO 2
+════════════════════════════════════════════════════════ -->
+<div class="slide s-section" style="outline: none; cursor: default;">
+  <div class="sec-bar"></div>
+  <div class="sec-bg-num">02</div>
+  <div>
+    <div class="sec-tag">Parte 2 — Posicionamento Estratégico</div>
+    <h2 class="sec-title">Vantagem Competitiva Central<br>e Contexto de Adoção</h2>
+    <div class="sec-rule"></div>
+    <p class="sec-desc">A vantagem tripla que torna a MaeNutrida inimitável e os desafios concretos que o go-to-market precisa endereçar</p>
+    <div class="sec-topics">
+      <span class="sec-topic">Diferenciação técnica</span>
+      <span class="sec-topic">Diferenciação emocional</span>
+      <span class="sec-topic">Barreira de entrada por comunidade</span>
+      <span class="sec-topic">O problema do switching</span>
+    </div>
+  </div>
+  
+  
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     SLIDE 9 · VANTAGEM TRIPLA
+════════════════════════════════════════════════════════ -->
+<div class="slide s-grid3" style="outline: none; cursor: default;">
+  <div class="g3-title">A MaeNutrida não é apenas um software — é a primeira plataforma clínica construída sobre uma metodologia nutricionista específica. Isso cria uma vantagem tripla:</div>
+  <div class="g3-grid">
+    <div class="g3-card">
+      <div class="g3-num">01</div>
+      <div class="g3-card-title">Diferenciação Técnica</div>
+      <div class="g3-card-body">Protocolos, condutas e raciocínio clínico embutidos no software refletem a abordagem da metodologia Mãe Nutrida — não uma lógica genérica. A profissional encontra no software os mesmos fluxos que aprendeu na formação, sem precisar adaptar ferramentas genéricas para um contexto especializado.</div>
+      <div class="g3-footer">Impacto: usabilidade mais alta, curva de aprendizado menor, adoção mais rápida</div>
+    </div>
+    <div class="g3-card terra">
+      <div class="g3-num">02</div>
+      <div class="g3-card-title">Diferenciação Emocional</div>
+      <div class="g3-card-body">Para as alunas que já foram formadas nessa metodologia, usar o software é uma extensão natural de sua identidade profissional. Elas não precisam "aprender uma ferramenta" — precisam descobrir que a ferramenta já pensa como elas. Isso cria um vínculo emocional que nenhum concorrente generalista consegue reproduzir.</div>
+      <div class="g3-footer">Impacto: altíssima taxa de retenção e lealdade à plataforma</div>
+    </div>
+    <div class="g3-card gold">
+      <div class="g3-num">03</div>
+      <div class="g3-card-title">Barreira por Comunidade</div>
+      <div class="g3-card-body">A base de alunas já existente funciona como um mercado primário pré-aquecido, com alto grau de confiança e forte efeito de rede social dentro da comunidade. Um concorrente que tentasse replicar esse posicionamento precisaria construir do zero a comunidade, a metodologia e a credibilidade — anos de trabalho.</div>
+      <div class="g3-footer">Impacto: CAC baixíssimo na base inicial, expansão orgânica por boca a boca</div>
+    </div>
+  </div>
+  
+  
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     SLIDE 10 · SWITCHING DE FERRAMENTA
+════════════════════════════════════════════════════════ -->
+<div class="slide s-twocol" style="outline: none; cursor: default;">
+  <div class="tc-left dark">
+    <div class="tc-left-tag">Maior desafio do GTM</div>
+    <h2 class="tc-left-title">O Contexto de Adoção: Switching de Ferramenta</h2>
+    <div class="tc-left-rule"></div>
+    <p class="tc-left-body">O maior desafio do go-to-market não é a descoberta — é a troca. A maioria das alunas já usa outro software (principalmente WebDiet ou Dietbox), tem pacientes cadastrados, rotinas estabelecidas e resistência natural à migração. As estratégias de GTM precisam endereçar ativamente a fricção da mudança.</p>
+  </div>
+  <div class="tc-right">
+    <div class="tc-right-title">Como endereçar a fricção da mudança</div>
+    <ul class="blist">
+      <li><strong>Migração de dados facilitada</strong> — processo guiado e assistido de transferência de histórico de pacientes</li>
+      <li><strong>Período de transição apoiado</strong> — suporte ativo durante os primeiros 30–60 dias de uso</li>
+      <li><strong>Demonstração clara de valor adicional</strong> — mostrar o que a MaeNutrida faz que nenhum outro software faz, justificando o esforço da troca</li>
+      <li><strong>Oferta de fundadora</strong> — preço especial congelado para quem adota logo, criando urgência e recompensando early adopters</li>
+      <li><strong>Trial sem cartão</strong> — experimentar o valor antes de qualquer comprometimento financeiro ou técnico</li>
+      <li><strong>Boca a boca da comunidade</strong> — ver colegas de confiança usando e recomendando reduz significativamente a resistência</li>
+    </ul>
+  </div>
+  
+  
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     SLIDE 11 · SEÇÃO 3
+════════════════════════════════════════════════════════ -->
+<div class="slide s-section" style="outline: none; cursor: default;">
+  <div class="sec-bar"></div>
+  <div class="sec-bg-num">03</div>
+  <div>
+    <div class="sec-tag">Parte 3 — As Estratégias de Go-to-Market</div>
+    <h2 class="sec-title">11 Estratégias Organizadas<br>por Custo, Velocidade e Escala</h2>
+    <div class="sec-rule"></div>
+    <p class="sec-desc">Cada estratégia foi analisada em termos de custo de implementação, velocidade de resultado, potencial de escala e adequação ao contexto atual da MaeNutrida</p>
+    <div class="sec-topics">
+      <span class="sec-topic">Community-Led Growth</span>
+      <span class="sec-topic">Product-Led Growth</span>
+      <span class="sec-topic">Founder-Led</span>
+      <span class="sec-topic">SEO / Conteúdo</span>
+      <span class="sec-topic">Referral</span>
+      <span class="sec-topic">Parcerias</span>
+      <span class="sec-topic">Early Bird</span>
+      <span class="sec-topic">Eventos</span>
+      <span class="sec-topic">Mídia Paga</span>
+      <span class="sec-topic">Co-Criação Beta</span>
+      <span class="sec-topic">Expansão de mercado</span>
+    </div>
+  </div>
+  
+  
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     SLIDE 12 · ESTRATÉGIA 1 — CLG
+════════════════════════════════════════════════════════ -->
+<div class="slide s-strat" style="outline: none; cursor: default;">
+  <div class="strat-badge">Estratégia 1 · Prioridade máxima · Custo baixíssimo</div>
+  <div class="strat-title">Community-Led Growth — A Base de Alunas como Motor Primário</div>
+  <div class="strat-rule"></div>
+  <div class="strat-cols">
+    <div class="strat-body">
+      <p>Esta é, sem dúvida, a estratégia de maior retorno e menor custo no curto prazo. A MaeNutrida possui um ativo raro no mundo SaaS: uma comunidade pré-existente de profissionais já formadas na metodologia, com alto grau de confiança na marca. Essa base não precisa ser convencida sobre a validade da abordagem — ela já acredita.</p>
+      <p><strong>Execução:</strong> Lançamento controlado para as alunas, tratadas como "fundadoras" ou "early adopters privilegiadas" — acesso antecipado, preço especial de lançamento por tempo limitado, com eventual congelamento de preço vitalício para quem adotar logo, e canais exclusivos de feedback. A sensação de pertencer ao início de algo grande aumenta o engajamento e o boca a boca.</p>
+      <p><strong>Canais de ativação:</strong> O próprio ecossistema já existente — grupos de WhatsApp, comunidades no Instagram, comunidade da formação. A comunicação deve ser feita pela própria marca ou por alunas entusiastas que se tornem embaixadoras.</p>
+      <p><strong>Poder do relato genuíno:</strong> Uma aluna dizendo "esse software faz exatamente o que aprendi na formação" vale mais do que qualquer anúncio pago. É prova social da mais alta qualidade, dentro de um ecossistema de confiança já consolidado.</p>
+    </div>
+    <div class="strat-sidebar">
+      <div class="metric-box"><div class="mb-label">Custo em mídia</div><div class="mb-value green">Essencialmente zero</div></div>
+      <div class="metric-box terra"><div class="mb-label">Velocidade de resultado</div><div class="mb-value orange">Imediata</div></div>
+      <div class="metric-box"><div class="mb-label">ROI</div><div class="mb-value green">Altíssimo</div></div>
+      <div class="metric-box gold"><div class="mb-label">O que requer</div><div class="mb-value">Curadoria, comunicação e ativação da comunidade</div></div>
+      <div class="metric-box"><div class="mb-label">Escala inicial</div><div class="mb-value">Base existente → expansão orgânica por indicação</div></div>
+    </div>
+  </div>
+  
+  
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     SLIDE 13 · ESTRATÉGIA 2 — PLG
+════════════════════════════════════════════════════════ -->
+<div class="slide s-strat selected" style="outline: none; cursor: default;">
+  <div class="strat-badge terra">Estratégia 2 · Médio prazo · Requer excelência de produto</div>
+  <div class="strat-title">Product-Led Growth — Deixar o Produto Vender por Si Mesmo</div>
+  <div class="strat-rule"></div>
+  <div class="strat-cols">
+    <div class="strat-body">
+      <p>O PLG é uma das abordagens de maior relevância para softwares especializados em 2024–2026. A lógica central é que o próprio produto deve ser o principal agente de aquisição, ativação e retenção. Isso exige que o software entregue valor percebível muito rápido — idealmente na primeira sessão de uso.</p>
+      <p><strong>Nível 1 — Freemium ou trial sem cartão de crédito:</strong> Permitir que a nutricionista use o software gratuitamente por 14 ou 30 dias, com funcionalidades completas. O momento "aha" — aquele instante em que a usuária percebe que o software entende a lógica materno-infantil de um jeito que nenhuma outra ferramenta entende — precisa acontecer dentro desse período.</p>
+      <p><strong>Nível 2 — Loop de crescimento viral embutido:</strong> Quando a nutricionista envia um plano alimentar ou relatório para a paciente através da plataforma, a paciente vê a interface MaeNutrida. Isso cria exposição orgânica da marca e um efeito de legitimação — a profissional demonstra sua especialização para a paciente através da própria ferramenta.</p>
+      <p><strong>Nível 3 — Programa de indicação estruturado:</strong> Cada assinante ativa recebe um link de indicação. Quem indicar recebe um mês grátis ou desconto; quem for indicado, recebe uma trial estendida. Isso cria um ciclo de crescimento orgânico dentro da própria comunidade profissional.</p>
+    </div>
+    <div class="strat-sidebar">
+      <div class="metric-box"><div class="mb-label">Custo de marketing</div><div class="mb-value green">Próximo a zero após implementado</div></div>
+      <div class="metric-box terra"><div class="mb-label">Maturidade</div><div class="mb-value orange">Médio prazo</div></div>
+      <div class="metric-box gold"><div class="mb-label">Custo de implementação técnica</div><div class="mb-value">Médio-alto (exige UX intuitiva)</div></div>
+      <div class="metric-box"><div class="mb-label">Primeiro resultado</div><div class="mb-value green">Primeiras semanas após lançamento</div></div>
+    </div>
+  </div>
+  
+  
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     SLIDE 14 · ESTRATÉGIA 3 — FOUNDER-LED
+════════════════════════════════════════════════════════ -->
+<div class="slide s-strat" style="outline: none; cursor: default;">
+  <div class="strat-badge">Estratégia 3 · Custo baixo · Velocidade alta · Conversão máxima na base de alunas</div>
+  <div class="strat-title">Founder-Led Growth — A Metodologia como Megafone</div>
+  <div class="strat-rule"></div>
+  <div class="strat-cols">
+    <div class="strat-body">
+      <p>A fundadora ou liderança da metodologia Mãe Nutrida já possui autoridade construída, audiência e confiança dentro do nicho. Isso é um ativo de go-to-market extraordinariamente valioso. A estratégia é transformar a própria criadora da metodologia em uma das maiores forças de divulgação do software — não como uma celebridade vendendo produto, mas como uma especialista demonstrando como a ferramenta expressa e potencializa o método que ela criou.</p>
+      <p><strong>Formatos de conteúdo:</strong> Lives de demonstração ao vivo, stories mostrando casos clínicos reais sendo trabalhados no software, webinários gratuitos "Como uso o software na minha prática clínica", e conteúdo de bastidores sobre o desenvolvimento da plataforma — o que cria senso de pertencimento e antecipação.</p>
+      <p><strong>A narrativa central:</strong> "Construí esse software para que você pratique exatamente o que aprendeu comigo." Essa mensagem é poderosa, autêntica e difícil de ser copiada por concorrentes. Ela conecta o produto à confiança já depositada na metodologia — não precisa construir credibilidade do zero.</p>
+      <p><strong>Efeito de longo prazo:</strong> Cada peça de conteúdo continua circulando e atraindo novas pessoas para o ecossistema. Um webinário de 2024 pode gerar leads em 2026.</p>
+    </div>
+    <div class="strat-sidebar">
+      <div class="metric-box"><div class="mb-label">Custo</div><div class="mb-value green">Baixo (tempo de produção de conteúdo)</div></div>
+      <div class="metric-box terra"><div class="mb-label">Velocidade</div><div class="mb-value green">Alta — audiência pré-existente</div></div>
+      <div class="metric-box"><div class="mb-label">Potencial de conversão</div><div class="mb-value green">Máximo dentro da base de alunas</div></div>
+      <div class="metric-box gold"><div class="mb-label">Duração do efeito</div><div class="mb-value">Médio e longo prazo</div></div>
+    </div>
+  </div>
+  
+  
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     SLIDE 15 · ESTRATÉGIA 4 — SEO / CONTEÚDO
+════════════════════════════════════════════════════════ -->
+<div class="slide s-strat" style="outline: none; cursor: default;">
+  <div class="strat-badge gold">Estratégia 4 · Retorno em 3–6 meses · Ativo cumulativo de longo prazo</div>
+  <div class="strat-title">Content Marketing e SEO — Captura de Demanda de Longo Prazo</div>
+  <div class="strat-rule"></div>
+  <div class="strat-cols">
+    <div class="strat-body">
+      <p>Uma das estratégias de menor custo e maior retorno em médio-longo prazo é a criação de conteúdo de alta qualidade que posicione a MaeNutrida como a referência em nutrição materno-infantil baseada em evidências no Brasil. Artigos, guias, vídeos e materiais que respondam às dúvidas reais que nutricionistas materno-infantis buscam no Google.</p>
+      <p><strong>Exemplos de conteúdo de alto potencial de busca:</strong> condutas em introdução alimentar, alimentação na gestação com pré-eclâmpsia, protocolo de amamentação, ganho de peso gestacional — sempre trazendo o software como ferramenta de suporte para essas práticas clínicas.</p>
+      <p><strong>Por que a estratégia de SEO é especialmente relevante:</strong> Uma nutricionista que pesquisa "como calcular adequação nutricional na gestação" ou "protocolo de introdução alimentar responsiva" e encontra um conteúdo técnico de alta qualidade da MaeNutrida — seguido de um convite para testar o software que automatiza exatamente esse raciocínio — está em um ponto de altíssima intenção de conversão.</p>
+      <p><strong>Perfil de investimento:</strong> Principalmente tempo de produção ou custo de uma equipe editorial reduzida. O retorno começa a aparecer em 3 a 6 meses e se torna um ativo cumulativo que gera tráfego e leads de forma orgânica por anos. Esse canal conecta especialmente bem com o público fora da base de alunas — o mercado de expansão.</p>
+    </div>
+    <div class="strat-sidebar">
+      <div class="metric-box gold"><div class="mb-label">Investimento principal</div><div class="mb-value">Tempo de produção ou equipe editorial</div></div>
+      <div class="metric-box terra"><div class="mb-label">Primeiro resultado</div><div class="mb-value orange">3 a 6 meses</div></div>
+      <div class="metric-box"><div class="mb-label">Duração do ativo</div><div class="mb-value green">Anos (cumulativo)</div></div>
+      <div class="metric-box"><div class="mb-label">Público alcançado</div><div class="mb-value">Mercado além da base de alunas</div></div>
+    </div>
+  </div>
+  
+  
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     SLIDE 16 · ESTRATÉGIA 5 — REFERRAL
+════════════════════════════════════════════════════════ -->
+<div class="slide s-twocol" style="outline: none; cursor: default;">
+  <div class="tc-left">
+    <div class="tc-left-tag">Estratégia 5</div>
+    <h2 class="tc-left-title">Marketing de Indicação e Referral entre Pares</h2>
+    <div class="tc-left-rule"></div>
+    <p class="tc-left-body">A comunidade de nutricionistas materno-infantis é um ecossistema de confiança entre pares. Quando uma profissional dessa área recomenda uma ferramenta, o peso da recomendação é significativamente maior do que qualquer anúncio pago. O referral estruturado aproveita exatamente isso — CAC estruturalmente menor e taxa de retenção maior do que via mídia paga. Para funcionar, o software precisa ser bom o suficiente para que as usuárias queiram recomendá-lo.</p>
+  </div>
+  <div class="tc-right cream">
+    <div class="tc-right-title">Estrutura do programa escalonado</div>
+    <ul class="blist">
+      <li><strong>1 indicação convertida</strong> → assinante ganha 1 mês gratuito</li>
+      <li><strong>3 indicações convertidas</strong> → assinante ganha 1 trimestre gratuito</li>
+      <li><strong>10 indicações convertidas</strong> → entrada no clube de embaixadoras com benefícios especiais: acesso antecipado a novas funcionalidades, co-criação de features, menção na plataforma</li>
+      <li><strong>Para quem é indicado</strong> → trial estendida (ex.: 30 dias em vez de 14)</li>
+      <li><strong>Ciclo virtuoso:</strong> bom produto → indicações → novas usuárias satisfeitas → mais indicações</li>
+    </ul>
+  </div>
+  
+  
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     SLIDE 17 · ESTRATÉGIA 6 — PARCERIAS
+════════════════════════════════════════════════════════ -->
+<div class="slide s-strat" style="outline: none; cursor: default;">
+  <div class="strat-badge terra">Estratégia 6 · Médio prazo de maturação · Fluxo contínuo após implantação</div>
+  <div class="strat-title">Parceria com Outros Cursos e Formações Complementares</div>
+  <div class="strat-rule"></div>
+  <div class="strat-cols">
+    <div class="strat-body">
+      <p>O segmento materno-infantil tem um ecossistema de formação robusto: existem dezenas de cursos, especializações e programas voltados para nutricionistas que atendem gestantes, bebês, crianças e lactantes. Uma estratégia de alto impacto e custo-benefício excepcional é estabelecer parcerias com esses cursos — não como concorrência à metodologia Mãe Nutrida, mas como extensão de valor.</p>
+      <p><strong>Como funciona o modelo de parceria:</strong> O curso parceiro indica a MaeNutrida como ferramenta recomendada para seus alunos, oferecendo um desconto exclusivo. Em troca, a MaeNutrida pode pagar uma comissão por assinante convertido ou oferecer cobranding. O aluno chega com a recomendação de alguém em quem já confia — o nível de intenção é muito maior do que em canais frios.</p>
+      <p><strong>Por que funciona:</strong> Cursos do segmento formam profissionais com alta motivação para investir em ferramentas que potencializem o que aprenderam. São leads altamente qualificados, com contexto de uso imediato. O custo variável por assinante é baixo porque o parceiro já fez o trabalho de convencimento.</p>
+      <p><strong>Horizonte:</strong> Requer tempo para negociar e implementar parcerias (médio prazo), mas uma vez estabelecido, gera fluxo contínuo de novos usuários com baixo custo variável e alta conversão.</p>
+    </div>
+    <div class="strat-sidebar">
+      <div class="metric-box"><div class="mb-label">Custo de aquisição</div><div class="mb-value green">Baixo (comissão por convertida)</div></div>
+      <div class="metric-box terra"><div class="mb-label">Maturidade</div><div class="mb-value orange">Médio prazo (negociação)</div></div>
+      <div class="metric-box gold"><div class="mb-label">Qualidade do lead</div><div class="mb-value gold">Alta — intenção qualificada</div></div>
+      <div class="metric-box"><div class="mb-label">Modelo</div><div class="mb-value">Comissão + desconto exclusivo para alunos parceiros</div></div>
+    </div>
+  </div>
+  
+  
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     SLIDE 18 · ESTRATÉGIA 7 — EARLY BIRD
+════════════════════════════════════════════════════════ -->
+<div class="slide s-twocol" style="outline: none; cursor: default;">
+  <div class="tc-left terra">
+    <div class="tc-left-tag">Estratégia 7 · Curto prazo · Ignição do motor de crescimento</div>
+    <h2 class="tc-left-title">Lançamento com Escassez e Urgência — Oferta Early Bird</h2>
+    <div class="tc-left-rule"></div>
+    <p class="tc-left-body">Para dar velocidade ao início da adoção, um lançamento formal com oferta de fundadora cria urgência real. As primeiras X assinantes travam um preço especial permanentemente (ou por período longo), incentivando a decisão rápida e criando uma primeira onda de usuárias comprometidas cujo feedback é valioso para ajustes do produto.</p>
+  </div>
+  <div class="tc-right cream">
+    <div class="tc-right-title">Estrutura dos três momentos de comunicação</div>
+    <ul class="blist">
+      <li><strong>Pré-lançamento</strong> — geração de expectativa, lista de espera com inscrição antecipada, conteúdo de bastidores sobre o produto</li>
+      <li><strong>Abertura</strong> — acesso liberado primeiro para quem estava na lista de espera, sensação de exclusividade e reconhecimento por ter esperado</li>
+      <li><strong>Janela final</strong> — contador regressivo para encerramento da oferta de fundadora, urgência real e não fabricada</li>
+      <li><strong>Prova social rápida</strong> — comunicar em tempo real "já são X nutricionistas usando a MaeNutrida" ao longo dos momentos de abertura</li>
+      <li><strong>Custo:</strong> Baixo a médio — produção de materiais de comunicação, e-mails, stories. Alto potencial de conversão na base existente.</li>
+    </ul>
+  </div>
+  
+  
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     SLIDE 19 · ESTRATÉGIA 8 — EVENTOS
+════════════════════════════════════════════════════════ -->
+<div class="slide s-strat" style="outline: none; cursor: default;">
+  <div class="strat-badge gold">Estratégia 8 · Médio prazo · Expansão além da base inicial</div>
+  <div class="strat-title">Eventos e Comunidades Profissionais — Presença em Congressos</div>
+  <div class="strat-rule"></div>
+  <div class="strat-cols">
+    <div class="strat-body">
+      <p>O calendário de nutrição no Brasil inclui eventos de grande relevância, como o CONBRAN (Congresso Brasileiro de Nutrição) e eventos regionais dos Conselhos Regionais de Nutrição. A presença nesses espaços posiciona a MaeNutrida no radar de profissionais fora da base de alunas.</p>
+      <p><strong>Formatos de presença presencial:</strong> Estande físico com demonstrações ao vivo, palestras patrocinadas sobre nutrição materno-infantil com o software como solução de suporte, workshops práticos onde as participantes usam a plataforma em tempo real.</p>
+      <p><strong>Benefícios além da aquisição:</strong> Eventos são momentos de coleta de depoimentos em vídeo, networking com líderes de opinião do nicho, identificação de parceiras em potencial (cursos, referências), e observação do comportamento das profissionais com a plataforma — insights de produto valiosos.</p>
+      <p><strong>Versão de menor custo — eventos digitais:</strong> Webinários com conteúdo técnico de alto nível, lives conjuntas com outros profissionais de referência no nicho, participação como convidada em podcasts de nutrição. Esses formatos têm alcance comparável ao presencial sem os custos logísticos.</p>
+    </div>
+    <div class="strat-sidebar">
+      <div class="metric-box gold"><div class="mb-label">Custo presencial</div><div class="mb-value orange">Médio a alto</div></div>
+      <div class="metric-box"><div class="mb-label">Custo digital</div><div class="mb-value green">Baixo</div></div>
+      <div class="metric-box terra"><div class="mb-label">Impacto</div><div class="mb-value">Credibilidade que canais digitais dificilmente reproduzem</div></div>
+      <div class="metric-box"><div class="mb-label">Eventos-alvo</div><div class="mb-value">CONBRAN + eventos regionais CRNs + congressos de especialidade</div></div>
+    </div>
+  </div>
+  
+  
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     SLIDE 20 · ESTRATÉGIA 9 — MÍDIA PAGA
+════════════════════════════════════════════════════════ -->
+<div class="slide s-strat" style="outline: none; cursor: default;">
+  <div class="strat-badge terra">Estratégia 9 · Acelerador de crescimento · Requer validação prévia</div>
+  <div class="strat-title">Mídia Paga Segmentada — Performance Marketing no Meta e Google</div>
+  <div class="strat-rule"></div>
+  <div class="strat-cols">
+    <div class="strat-body">
+      <p>O tráfego pago via Meta Ads (Instagram e Facebook) e Google Ads, quando bem segmentado, é uma estratégia de curto prazo com potencial de escala. Permite testar mensagens, criativos e ofertas rapidamente, e escalar o que funciona.</p>
+      <p><strong>Targeting ideal no Meta Ads:</strong> Nutricionistas (interesse + cargo profissional declarado), interesses em nutrição materno-infantil, aleitamento, introdução alimentar e gestação, seguidoras de referências do nicho (perfis específicos de especialistas), lookalike de usuárias já convertidas.</p>
+      <p><strong>Retargeting como prioridade de eficiência:</strong> A estratégia de anúncios deve ser combinada com retargeting da base de alunas que ainda não converteu — esse público já conhece a marca, tem alta intenção e converte com custo muito menor do que audiências frias. É o primeiro segmento a ativar.</p>
+      <p><strong>Posicionamento no ciclo de crescimento:</strong> Campanhas de performance são ideais como acelerador depois que o produto já está validado com os primeiros usuários e existe prova social. Sozinhas, têm custo elevado e CAC alto. Integradas às demais estratégias, são um multiplicador eficiente.</p>
+    </div>
+    <div class="strat-sidebar">
+      <div class="metric-box terra"><div class="mb-label">Custo</div><div class="mb-value orange">Médio a alto (variável por CAC)</div></div>
+      <div class="metric-box"><div class="mb-label">Velocidade</div><div class="mb-value green">Alta</div></div>
+      <div class="metric-box gold"><div class="mb-label">Risco principal</div><div class="mb-value">CAC alto se segmentação não for precisa</div></div>
+      <div class="metric-box"><div class="mb-label">Melhor momento para ativar</div><div class="mb-value">Após validação com primeiros usuários</div></div>
+    </div>
+  </div>
+  
+  
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     SLIDE 21 · ESTRATÉGIA 10 — CO-CRIAÇÃO BETA
+════════════════════════════════════════════════════════ -->
+<div class="slide s-twocol" style="outline: none; cursor: default;">
+  <div class="tc-left">
+    <div class="tc-left-tag">Estratégia 10 · Começa no dia zero · Custo baixo / alto retorno</div>
+    <h2 class="tc-left-title">Co-Criação e Feedback Loop com Usuárias Beta</h2>
+    <div class="tc-left-rule"></div>
+    <p class="tc-left-body">Transformar as primeiras usuárias em co-criadoras — um grupo seleto de "nutricionistas beta" que usam o software em versão avançada e contribuem com feedback sistemático sobre funcionalidades, fluxos clínicos e experiência de uso. Quem participou da criação sente propriedade emocional sobre o produto.</p>
+  </div>
+  <div class="tc-right cream">
+    <div class="tc-right-title">Benefícios simultâneos da estratégia beta</div>
+    <ul class="blist">
+      <li><strong>Produto melhorado mais rápido</strong> — feedback especializado de quem usa em contexto clínico real, não de usuários genéricos</li>
+      <li><strong>Defensoras apaixonadas</strong> — quem participou da criação sente propriedade emocional e fala do produto com genuinidade</li>
+      <li><strong>Conteúdo orgânico</strong> — essas usuárias falam naturalmente sobre o software porque ajudaram a construí-lo, gerando publicações espontâneas</li>
+      <li><strong>Priorização de roadmap</strong> — identifica funcionalidades com maior valor percebido para direcionar o desenvolvimento</li>
+      <li><strong>Custo:</strong> Acesso gratuito ou com desconto para as betas, tempo de gestão do grupo. Retorno em qualidade de produto e marketing é alto.</li>
+    </ul>
+  </div>
+  
+  
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     SLIDE 22 · ESTRATÉGIA 11 — EXPANSÃO
+════════════════════════════════════════════════════════ -->
+<div class="slide s-strat" style="outline: none; cursor: default;">
+  <div class="strat-badge gold">Estratégia 11 · Visão de longo prazo · Modelo SaaS vertical modular</div>
+  <div class="strat-title">Expansão: Do Materno-Infantil para o Ecossistema Completo de Especialidades</div>
+  <div class="strat-rule"></div>
+  <div class="strat-cols">
+    <div class="strat-body">
+      <p>A entrada pelo nicho materno-infantil é a estratégia certa — e não apenas tática. É um mercado suficientemente grande para sustentar o negócio, suficientemente específico para que a diferenciação seja clara, e suficientemente conectado para que o boca a boca funcione. Mas ele é também a porta de entrada para um mercado muito maior.</p>
+      <p><strong>Por que o nicho materno-infantil é a entrada ideal:</strong> Alta identidade de nicho das profissionais, base de alunas pré-existente, conteúdo científico robusto para embasar os protocolos, e um ecossistema de formação ativo que gera novos profissionais continuamente.</p>
+      <p><strong>Caminho de expansão modular:</strong> Uma vez consolidada no segmento materno-infantil, a MaeNutrida pode se expandir para outras especialidades — nutrição esportiva, nutrição clínica geral, oncológica, geriátrica. Cada uma com sua lógica específica de conduta.</p>
+      <p><strong>A vantagem do modelo modular:</strong> O core da plataforma é reaproveitado integralmente. Apenas as camadas de metodologia e protocolos clínicos são expandidas por especialidade. Isso significa crescimento com custo marginal baixo — cada nova especialidade não recomeça do zero, mas adiciona uma camada sobre uma base sólida.</p>
+    </div>
+    <div class="strat-sidebar">
+      <div class="metric-box gold"><div class="mb-label">Modelo de negócio</div><div class="mb-value">SaaS vertical por especialidade</div></div>
+      <div class="metric-box"><div class="mb-label">Crescimento</div><div class="mb-value green">Modular — core reaproveitado</div></div>
+      <div class="metric-box terra"><div class="mb-label">Horizonte</div><div class="mb-value orange">Médio a longo prazo</div></div>
+      <div class="metric-box"><div class="mb-label">Especialidades de expansão</div><div class="mb-value">Esportiva · Clínica · Oncológica · Geriátrica</div></div>
+    </div>
+  </div>
+  
+  
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     SLIDE 23 · SÍNTESE — MAPA DE PRIORIDADES
+════════════════════════════════════════════════════════ -->
+<div class="slide s-stats" style="background: var(--white); outline: none; cursor: default;">
+  <div class="st-title">Mapa de Prioridades — As 11 Estratégias por Velocidade e Custo</div>
+  <div class="st-rule"></div>
+  <div class="stat-row" style="grid-template-columns:repeat(3,1fr);">
+    <div class="stat-card" style="background:var(--sage-bg);border-left-color:var(--sage-dark);">
+      <div class="stat-n" style="font-size:clamp(10px,1.5vw,14px);color:var(--sage-dark)">CURTO PRAZO — Ativar imediatamente</div>
+      <div class="stat-lbl"><strong>E1</strong> Community-Led Growth — base de alunas<br><strong>E3</strong> Founder-Led — conteúdo da fundadora<br><strong>E7</strong> Lançamento Early Bird com urgência<br><strong>E10</strong> Co-Criação com usuárias beta</div>
+    </div>
+    <div class="stat-card terra" style="background:var(--terra-bg);">
+      <div class="stat-n" style="font-size:clamp(10px,1.5vw,14px);color:var(--terra)">MÉDIO PRAZO — Desenvolver em paralelo</div>
+      <div class="stat-lbl"><strong>E2</strong> Product-Led Growth — trial e loop viral<br><strong>E4</strong> Content Marketing e SEO<br><strong>E5</strong> Programa de indicação e referral<br><strong>E6</strong> Parcerias com cursos complementares<br><strong>E8</strong> Eventos e comunidades profissionais<br><strong>E9</strong> Mídia paga segmentada (após validação)</div>
+    </div>
+    <div class="stat-card gold" style="background:var(--gold-bg);">
+      <div class="stat-n" style="font-size:clamp(10px,1.5vw,14px);color:var(--gold)">LONGO PRAZO — Visão estratégica</div>
+      <div class="stat-lbl"><strong>E11</strong> Expansão para outras especialidades — nutrição esportiva, clínica geral, oncológica, geriátrica com modelo SaaS vertical modular</div>
+    </div>
+  </div>
+  <p class="st-note"><strong>Combinação ideal de ignição:</strong> Community-Led Growth (E1) + Founder-Led (E3) + Early Bird (E7) criam a primeira onda com custo mínimo. Product-Led Growth (E2) e Referral (E5) sustentam o crescimento orgânico. Mídia paga (E9) entra como acelerador após prova social estabelecida. SEO (E4) e Parcerias (E6) constroem os canais de aquisição de longo prazo.</p>
+  
+  
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     SLIDE 24 · CLOSING
+════════════════════════════════════════════════════════ -->
+<div class="slide s-closing" style="outline: none; cursor: default;">
+  <p class="closing-eyebrow">MaeNutrida — Go-to-Market Strategy</p>
+  <h2 class="closing-title">A nova categoria do software de nutrição materno-infantil começa com a comunidade que já existe.</h2>
+  <div class="closing-rule"></div>
+  <p class="closing-body">Community-Led Growth como motor primário, Product-Led como multiplicador de escala, e Founder-Led como diferencial de autoridade e confiança. Três pilares de curto prazo que, juntos, criam um lançamento com custo mínimo e conversão máxima — construído sobre uma base de confiança que nenhum concorrente tem acesso.</p>
+  <div class="closing-chips">
+    <div class="closing-chip"><span class="cc-lbl">Mercado</span><span class="cc-val">202.903 nutricionistas</span></div>
+    <div class="closing-chip"><span class="cc-lbl">Diferencial</span><span class="cc-val">Nova categoria SaaS</span></div>
+    <div class="closing-chip"><span class="cc-lbl">Estratégias</span><span class="cc-val">11 GTM mapeadas</span></div>
+    <div class="closing-chip"><span class="cc-lbl">Motor inicial</span><span class="cc-val">CLG + Founder + Early Bird</span></div>
+  </div>
+  <span class="closing-tag">MasterPiece Co. · Uso interno · 2024–2026</span>
+  
+  
+</div>
+
+<!-- ADD SLIDE AREA -->
+
+
+</div><!-- /slides-wrapper -->
+
+<script>
+// ─── NUMBERING ───
+function updateNumbers(){
+  const slides = document.querySelectorAll('#slidesWrapper .slide');
+  slides.forEach((s,i)=>{
+    const b = s.querySelector('.slide-num-badge');
+    if(b) b.textContent = String(i+1).padStart(2,'0');
+  });
+  document.getElementById('slideCounter').textContent = slides.length + ' slides';
+}
+updateNumbers();
+
+// ─── SELECTION ───
+let sel = null;
+document.getElementById('slidesWrapper').addEventListener('click', e=>{
+  const s = e.target.closest('.slide');
+  if(!s || e.target.closest('.slide-controls') || e.target.closest('[contenteditable]')) return;
+  if(sel) sel.classList.remove('selected');
+  sel = s; s.classList.add('selected');
+});
+
+// ─── MOVE TOOLBAR ───
+function moveSlide(dir){
+  if(!sel) return alert('Clique em um slide primeiro.');
+  const slides = [...document.querySelectorAll('#slidesWrapper .slide')];
+  const idx = slides.indexOf(sel);
+  const target = slides[idx+dir];
+  if(!target) return;
+  const parent = sel.parentNode;
+  if(dir===-1) parent.insertBefore(sel, target);
+  else parent.insertBefore(target, sel);
+  updateNumbers();
+  sel.scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+// ─── MOVE PER-SLIDE ───
+function moveThisSlide(btn, dir){
+  const s = btn.closest('.slide');
+  const slides = [...document.querySelectorAll('#slidesWrapper .slide')];
+  const idx = slides.indexOf(s);
+  const target = slides[idx+dir];
+  if(!target) return;
+  const parent = s.parentNode;
+  if(dir===-1) parent.insertBefore(s, target);
+  else parent.insertBefore(target, s);
+  updateNumbers();
+}
+
+// ─── DELETE TOOLBAR ───
+function deleteSelected(){
+  if(!sel) return alert('Clique em um slide primeiro.');
+  if(!confirm('Excluir este slide?')) return;
+  sel.remove(); sel=null; updateNumbers();
+}
+
+// ─── DELETE PER-SLIDE ───
+function deleteThisSlide(btn){
+  const s = btn.closest('.slide');
+  if(!confirm('Excluir este slide?')) return;
+  if(sel===s) sel=null;
+  s.remove(); updateNumbers();
+}
+
+// ─── DUPLICATE ───
+function duplicateSlide(){
+  if(!sel) return alert('Clique em um slide primeiro.');
+  const clone = sel.cloneNode(true);
+  clone.classList.remove('selected');
+  sel.parentNode.insertBefore(clone, sel.nextSibling);
+  updateNumbers();
+  clone.scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+// ─── CONTROLES HTML PARA NOVOS SLIDES ───
+const CTRL = `<div class="slide-controls"><button class="sc-btn" onclick="moveThisSlide(this,-1)">↑</button><button class="sc-btn" onclick="moveThisSlide(this,1)">↓</button><button class="sc-btn del" onclick="deleteThisSlide(this)">×</button></div><div class="slide-num-badge"></div>`;
+
+// ─── ADD SLIDE ───
+function addSlide(type){
+  const wrap = document.getElementById('slidesWrapper');
+  const addArea = wrap.querySelector('.add-area');
+  let html = '';
+
+  if(type==='cover'){
+    html=`<div class="slide s-cover">
+      <div class="cover-left"><div class="cover-eyebrow" contenteditable>Subtítulo</div><h1 class="cover-title" contenteditable>Título Principal</h1><div class="cover-rule"></div><p class="cover-desc" contenteditable>Descrição da apresentação.</p></div>
+      <div class="cover-right"><div class="cover-right-inner"><div class="cover-stat"><div class="cover-stat-num" contenteditable>000</div><div class="cover-stat-lbl" contenteditable>Dado 1</div></div><div class="cover-stat"><div class="cover-stat-num" contenteditable>00%</div><div class="cover-stat-lbl" contenteditable>Dado 2</div></div></div></div>
+      ${CTRL}</div>`;
+  } else if(type==='section'){
+    html=`<div class="slide s-section"><div class="sec-bar"></div><div class="sec-bg-num" contenteditable>00</div><div><div class="sec-tag" contenteditable>Parte X</div><h2 class="sec-title" contenteditable>Título da Seção</h2><div class="sec-rule"></div><p class="sec-desc" contenteditable>Descrição breve da seção e temas que serão abordados.</p></div>${CTRL}</div>`;
+  } else if(type==='dense'){
+    html=`<div class="slide s-dense"><div class="d-header"><div class="d-title" contenteditable>Título do slide</div><div class="d-badge" contenteditable>Badge</div></div><div class="d-rule"></div><div class="d-cols"><div class="d-col"><p contenteditable>Texto da coluna esquerda. Edite aqui adicionando conteúdo detalhado.</p></div><div class="d-col"><p contenteditable>Texto da coluna direita. Edite aqui adicionando conteúdo detalhado.</p></div></div>${CTRL}</div>`;
+  } else if(type==='stats'){
+    html=`<div class="slide s-stats"><div class="st-title" contenteditable>Título dos Dados</div><div class="st-rule"></div><div class="stat-row three"><div class="stat-card"><div class="stat-n" contenteditable>000</div><div class="stat-lbl" contenteditable>Descrição do dado</div></div><div class="stat-card terra"><div class="stat-n" contenteditable>00%</div><div class="stat-lbl" contenteditable>Descrição do dado</div></div><div class="stat-card gold"><div class="stat-n" contenteditable>0×</div><div class="stat-lbl" contenteditable>Descrição do dado</div></div></div><p class="st-note" contenteditable>Nota explicativa sobre os dados acima.</p>${CTRL}</div>`;
+  } else if(type==='twocol'){
+    html=`<div class="slide s-twocol"><div class="tc-left"><div class="tc-left-tag" contenteditable>Tag</div><h2 class="tc-left-title" contenteditable>Título da coluna esquerda</h2><div class="tc-left-rule"></div><p class="tc-left-body" contenteditable>Texto da coluna esquerda.</p></div><div class="tc-right cream"><div class="tc-right-title" contenteditable>Título da coluna direita</div><ul class="blist"><li contenteditable>Ponto 1</li><li contenteditable>Ponto 2</li><li contenteditable>Ponto 3</li></ul></div>${CTRL}</div>`;
+  } else if(type==='strat'){
+    html=`<div class="slide s-strat"><div class="strat-badge" contenteditable>Estratégia X · Label</div><div class="strat-title" contenteditable>Título da Estratégia</div><div class="strat-rule"></div><div class="strat-cols"><div class="strat-body"><p contenteditable>Descrição completa da estratégia. Edite este texto para adicionar o conteúdo detalhado.</p></div><div class="strat-sidebar"><div class="metric-box"><div class="mb-label">Custo</div><div class="mb-value green" contenteditable>Baixo</div></div><div class="metric-box terra"><div class="mb-label">Prazo</div><div class="mb-value orange" contenteditable>Curto</div></div><div class="metric-box"><div class="mb-label">ROI</div><div class="mb-value" contenteditable>Alto</div></div></div></div>${CTRL}</div>`;
+  } else if(type==='grid3'){
+    html=`<div class="slide s-grid3"><div class="g3-title" contenteditable>Título da grade</div><div class="g3-grid"><div class="g3-card"><div class="g3-num" contenteditable>01</div><div class="g3-card-title" contenteditable>Card 1</div><div class="g3-card-body" contenteditable>Descrição do item 1.</div></div><div class="g3-card terra"><div class="g3-num" contenteditable>02</div><div class="g3-card-title" contenteditable>Card 2</div><div class="g3-card-body" contenteditable>Descrição do item 2.</div></div><div class="g3-card gold"><div class="g3-num" contenteditable>03</div><div class="g3-card-title" contenteditable>Card 3</div><div class="g3-card-body" contenteditable>Descrição do item 3.</div></div></div>${CTRL}</div>`;
+  } else if(type==='table'){
+    html=`<div class="slide s-table"><div class="t-title" contenteditable>Título da Tabela</div><table class="comp-table"><thead><tr><th contenteditable>Coluna 1</th><th contenteditable>Coluna 2</th><th contenteditable>Coluna 3</th><th contenteditable>Coluna 4</th></tr></thead><tbody><tr><td contenteditable>Dado A1</td><td contenteditable>Dado A2</td><td contenteditable>Dado A3</td><td contenteditable><span class="pill green">Verde</span></td></tr><tr class="highlight"><td contenteditable>Dado B1</td><td contenteditable>Dado B2</td><td contenteditable>Dado B3</td><td contenteditable><span class="pill gold">Gold</span></td></tr></tbody></table>${CTRL}</div>`;
+  } else if(type==='quote'){
+    html=`<div class="slide s-quote"><div class="quote-mark">"</div><p class="quote-text" contenteditable>Texto de destaque ou citação importante vai aqui.</p><p class="quote-source" contenteditable>Fonte ou contexto da citação</p>${CTRL}</div>`;
+  } else if(type==='closing'){
+    html=`<div class="slide s-closing"><p class="closing-eyebrow" contenteditable>Projeto — Label</p><h2 class="closing-title" contenteditable>Frase de encerramento aqui.</h2><div class="closing-rule"></div><p class="closing-body" contenteditable>Texto complementar de encerramento.</p><span class="closing-tag" contenteditable>Empresa · Uso interno</span>${CTRL}</div>`;
+  }
+
+  const tmp = document.createElement('div');
+  tmp.innerHTML = html.trim();
+  const newSlide = tmp.firstChild;
+  wrap.insertBefore(newSlide, addArea);
+  updateNumbers();
+  newSlide.scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+// ─── EXPORT HTML ───
+function exportHTML(){
+  const clone = document.documentElement.cloneNode(true);
+  clone.querySelector('.toolbar')?.remove();
+  clone.querySelector('.add-area')?.remove();
+  clone.querySelectorAll('.slide-controls').forEach(e=>e.remove());
+  clone.querySelectorAll('.slide-num-badge').forEach(e=>e.remove());
+  clone.querySelectorAll('[contenteditable]').forEach(e=>e.removeAttribute('contenteditable'));
+  clone.querySelectorAll('.slide').forEach(e=>{e.style.outline='none';e.style.cursor='default';});
+  const blob = new Blob(['<!DOCTYPE html>\n'+clone.outerHTML],{type:'text/html'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'maenutriga-gtm-apresentacao.html';
+  a.click();
+}
+</script>
+
+
+</body></html>
